@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Dissipe aqui</title>
+<style>
+  :root{
+    --bg-1:#0d1114;
+    --panel:#0f1518;
+    --accent:#e53935;
+    --accent-dark:#b71c1c;
+    --muted:#cfd4d9;
+    --glass: rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial;background:linear-gradient(180deg,#07080a,#0b0d10); color:var(--muted); -webkit-font-smoothing:antialiased;}
+  .center {
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+
+  /* Card */
+  .card {
+    width:min(720px, 96vw);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    padding:14px;
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 18px 60px rgba(0,0,0,0.6);
+  }
+
+  .intro {
+    text-align:center;
+    padding:18px 12px 6px;
+  }
+  .intro h1 { margin:0; font-size:20px; color:#fff; font-weight:800; }
+  .intro p { margin:8px 0 0; opacity:.95; font-size:14px; line-height:1.4; color: #dfe7ea; }
+
+  /* arena */
+  .arena {
+    margin-top:12px;
+    position:relative;
+    border-radius:12px;
+    background: radial-gradient(600px 300px at 50% 120%, rgba(255,255,255,0.02), rgba(255,255,255,0.005));
+    height:56vh;
+    min-height:320px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.02);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* TARGET AJUSTADO: retangular / mostra imagem inteira */
+  .target {
+    position:relative;
+    width:min(78vw, 420px);     /* maior para caber imagens inteiras */
+    height:min(50vh, 340px);
+    max-width:720px;
+    max-height:520px;
+    border-radius:12px;         /* cantos suaves, não círculo */
+    background: rgba(255,255,255,0.01);
+    border:3px solid rgba(255,255,255,0.03);
+    box-shadow: inset 0 0 0 6px rgba(0,0,0,0.12);
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* imagem inteira: object-fit: contain */
+  .target img {
+    width:100%;
+    height:100%;
+    object-fit: contain;     /* garante a imagem inteira visible */
+    display:block;
+    user-select:none;
+    -webkit-user-drag:none;
+    background:transparent;
+  }
+
+  /* glove (posicionado com CSS) */
+  .glove {
+    position:absolute;
+    bottom:12%;
+    left: -22%; /* start off screen left */
+    width:120px;
+    max-width:22%;
+    pointer-events:none;
+    transform-origin: 60% 80%;
+    transition: none;
+    z-index:40;
+    will-change: transform;
+  }
+
+  /* punch animation applied by class */
+  .glove.punch {
+    animation:glovePunch 360ms cubic-bezier(.2,.6,.25,1);
+  }
+  @keyframes glovePunch {
+    0%   { transform: translateX(0) rotate(-8deg); }
+    55%  { transform: translateX(var(--dx,200px)) rotate(-2deg) scale(1.03); }
+    100% { transform: translateX(0) rotate(-8deg) scale(1); }
+  }
+
+  /* action area */
+  .controls {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+    margin-top:14px;
+  }
+  .btn-bater {
+    background:linear-gradient(180deg,var(--accent),var(--accent-dark));
+    color:white;
+    border:none;
+    padding:14px 26px;
+    border-radius:12px;
+    font-weight:900;
+    font-size:16px;
+    box-shadow:0 12px 30px rgba(229,57,53,0.22);
+    cursor:pointer;
+    touch-action:manipulation;
+    -webkit-user-select:none;
+  }
+  .btn-bater:active { transform:translateY(1px); }
+
+  .counter {
+    font-weight:800;
+    font-size:14px;
+    opacity:.95;
+    color:#ffffff;
+  }
+
+  /* particle */
+  .particle {
+    position:absolute;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background: #b81b1b;
+    pointer-events:none;
+    transform-origin:center;
+    animation:particleAnim 550ms ease-out forwards;
+    z-index:50;
+    filter: drop-shadow(0 4px 8px rgba(184,27,27,0.4));
+  }
+  @keyframes particleAnim {
+    0% { transform: translate(0,0) scale(0.8); opacity:1; }
+    100% { transform: translate(var(--tx,0px), var(--ty,0px)) scale(0.9); opacity:0; }
+  }
+
+  /* Prosseguir */
+  .nextWrap {
+    display:none;
+    margin-top:12px;
+  }
+  .nextWrap.show { display:flex; justify-content:center; }
+  .btn-next {
+    background:#ffffff;
+    color:#111;
+    padding:12px 20px;
+    border-radius:12px;
+    font-weight:800;
+    border:1px solid rgba(0,0,0,0.08);
+    cursor:pointer;
+  }
+
+  /* aria-live hidden but readable */
+  #announcer { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* small screens */
+  @media (max-width:420px){
+    .glove { width:92px; left:-26%; bottom:8%; }
+    .btn-bater { padding:12px 18px; font-size:15px; }
+    .target { width:92vw; height:42vh; }
+  }
+</style>
+</head>
+<body>
+  <div class="center">
+    <div class="card" role="main" aria-label="Dissipador de fúria">
+      <div class="intro">
+        <h1>Oi, dissipe sua fúria aqui.</h1>
+        <p>Quando estiver pronta, bata no alvo até se sentir melhor. Cada golpe é um ponto. Após 15 golpes, você pode prosseguir.</p>
+      </div>
+
+      <div class="arena" id="arena" aria-hidden="false">
+        <div class="target" id="target" role="img" aria-label="alvo">
+          <img id="alvoImg" src="1.png" alt="alvo" />
+        </div>
+
+        <!-- luva (SVG inline) -->
+        <svg class="glove" id="glove" viewBox="0 0 220 150" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#ff6b66"/>
+              <stop offset="1" stop-color="#e53935"/>
+            </linearGradient>
+          </defs>
+          <rect x="120" y="90" width="80" height="40" rx="10" fill="#991e1c"/>
+          <path d="M30,80 C10,60 10,35 35,20 C60,5 105,10 130,25 C150,37 165,55 175,75 C182,89 170,105 150,108 L120,112 C95,115 60,110 45,100 C38,95 35,90 30,80Z" fill="url(#g1)" stroke="#8d1c19" stroke-width="3"/>
+          <path d="M60,45 C65,35 95,30 120,44" fill="none" stroke="#ffd7d6" stroke-linecap="round" stroke-width="6" opacity=".6"/>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <div class="counter" id="counterText" aria-live="polite">Toque no botão BATER</div>
+        <button id="btnPunch" class="btn-bater" aria-pressed="false" aria-label="Bater no alvo">BATER</button>
+
+        <div class="nextWrap" id="nextWrap">
+          <button class="btn-next" id="btnNext">Prosseguir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- hidden announcer for screen readers -->
+  <div id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+/* ====== CONFIG ====== */
+/* ATENÇÃO: substitua os nomes abaixo pelos arquivos que você colocou na pasta */
+const IMAGENS_ALVO = ['1.png','2.png','3.png','4.png','5.png'];
+const MAX_HITS = 15;
+
+/* ====== DOM ====== */
+const arena = document.getElementById('arena');
+const glove = document.getElementById('glove');
+const alvoImg = document.getElementById('alvoImg');
+const btnPunch = document.getElementById('btnPunch');
+const counterText = document.getElementById('counterText');
+const nextWrap = document.getElementById('nextWrap');
+const btnNext = document.getElementById('btnNext');
+const announcer = document.getElementById('announcer');
+
+let hits = 0;
+let imgIndex = 0;
+let blocking = false; // evita múltiplos toques simultâneos
+let lastPunchTime = 0;
+let audioCtx = null;
+
+/* ====== UTILIDADES E FEEDBACKS ====== */
+
+// cria som curto de impacto usando WebAudio
+function playHitSound(){
+  try {
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = audioCtx;
+    const now = ctx.currentTime;
+
+    const bufferSize = 0.2 * ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++){
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-3 * i / bufferSize);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 600;
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.6, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+
+    src.start(now);
+    src.stop(now + 0.2);
+    src.onended = ()=>{ try{ src.disconnect(); bp.disconnect(); g.disconnect(); }catch(e){} };
+  } catch(e){
+    // fallback silencioso
+  }
+}
+
+// vibração (se suportada)
+function doVibrate(){
+  if(navigator.vibrate) {
+    try { navigator.vibrate(20); } catch(e) {}
+  }
+}
+
+/* ====== FUNÇÕES PRINCIPAIS ====== */
+
+// executa o ciclo de um soco
+function doPunch(){
+  const now = Date.now();
+  if(now - lastPunchTime < 360) return;
+  lastPunchTime = now;
+
+  if(blocking) return;
+  blocking = true;
+
+  playPunchAnimation();
+  spawnParticles();
+  playHitSound();
+  doVibrate();
+
+  advanceImage();
+  incrementHits();
+
+  setTimeout(()=> { blocking=false; }, 420);
+}
+
+// anima a luva em direção ao alvo (dinâmico)
+function playPunchAnimation(){
+  const arenaRect = arena.getBoundingClientRect();
+  const gloveRect = glove.getBoundingClientRect();
+  const targetRect = document.getElementById('target').getBoundingClientRect();
+
+  const gloveCenter = gloveRect.left + gloveRect.width/2;
+  const targetCenter = targetRect.left + targetRect.width/2;
+
+  const dx = targetCenter - gloveCenter;
+  const limitedDx = Math.max(-gloveRect.left + 8, Math.min(dx, arenaRect.width * 0.95));
+
+  glove.style.setProperty('--dx', limitedDx + 'px');
+
+  glove.classList.remove('punch');
+  void glove.offsetWidth;
+  glove.classList.add('punch');
+
+  const target = document.getElementById('target');
+  target.animate(
+    [{ transform:'scale(1)' }, { transform:'scale(0.97)' }, { transform:'scale(1)'}],
+    { duration: 240, easing: 'ease-out' }
+  );
+}
+
+// particulas variadas, com tamanhos e trajetórias aleatórias
+function spawnParticles(){
+  const target = document.getElementById('target');
+  const tRect = target.getBoundingClientRect();
+  const arenaRect = arena.getBoundingClientRect();
+
+  const cx = tRect.left + tRect.width/2 - arenaRect.left;
+  const cy = tRect.top + tRect.height/2 - arenaRect.top;
+
+  const count = 20;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+
+    const angle = (Math.random() * Math.PI*2);
+    const distance = 32 + Math.random() * 120;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance;
+
+    const size = 6 + Math.random()*10;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = (cx - size/2) + 'px';
+    p.style.top  = (cy - size/2) + 'px';
+    p.style.setProperty('--tx', tx + 'px');
+    p.style.setProperty('--ty', ty + 'px');
+    const r = 160 + Math.floor(Math.random()*80);
+    p.style.background = `rgb(${r},20,20)`;
+    p.style.opacity = 0.8 + Math.random()*0.2;
+
+    arena.appendChild(p);
+    p.addEventListener('animationend', ()=> p.remove(), {once:true});
+  }
+}
+
+// troca a imagem do alvo (usa preload para evitar flicker)
+function advanceImage(){
+  imgIndex = (imgIndex + 1) % IMAGENS_ALVO.length;
+  const pre = new Image();
+  pre.onload = ()=> { alvoImg.src = IMAGENS_ALVO[imgIndex]; };
+  pre.src = IMAGENS_ALVO[imgIndex];
+}
+
+// incrementa contador e mostra "Prosseguir" ao atingir MAX_HITS
+function incrementHits(){
+  hits++;
+  const display = Math.min(hits, MAX_HITS);
+  counterText.textContent = `Golpes: ${display} / ${MAX_HITS}`;
+  announcer.textContent = `${display} golpes`;
+  if(hits >= MAX_HITS){
+    counterText.textContent = `Você atingiu ${MAX_HITS} golpes — pode prosseguir.`;
+    btnPunch.disabled = true;
+    nextWrap.classList.add('show');
+    btnPunch.setAttribute('aria-disabled', 'true');
+    announcer.textContent = `Você atingiu ${MAX_HITS} golpes. Botão prosseguir disponível.`;
+  }
+}
+
+/* ====== EVENTOS ====== */
+
+// pointerdown (melhor resposta no mobile) e click fallback
+btnPunch.addEventListener('pointerdown', (e)=>{ e.preventDefault(); doPunch(); }, {passive:false});
+btnPunch.addEventListener('click', (e)=>{ doPunch(); }, {passive:true});
+
+// permitir toque na imagem do alvo também
+alvoImg.addEventListener('pointerdown', (e)=>{ e.preventDefault(); doPunch(); }, {passive:false});
+alvoImg.addEventListener('click', ()=> doPunch(), {passive:true});
+
+// teclado: Enter / Space
+btnPunch.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    doPunch();
+  }
+});
+
+// botão prosseguir
+btnNext.addEventListener('click', ()=> {
+  window.location.href = 'mensagem.html';
+});
+
+/* ====== PRELOAD E INICIALIZAÇÃO ====== */
+IMAGENS_ALVO.forEach(src => { const i = new Image(); i.src = src; });
+
+counterText.textContent = `Golpes: 0 / ${MAX_HITS}`;
+announcer.textContent = `0 golpes`;
+</script>
+</body>
+</html>

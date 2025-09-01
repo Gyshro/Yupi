@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mensagem</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: #f8f8f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      height: 100vh;
+      text-align: center;
+    }
+
+    img {
+      max-width: 80%;
+      height: auto;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background-color: #ff4d4d;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #e03e3e;
+    }
+
+    #mensagem-final {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #texto-digitado {
+      max-width: 90%;
+      font-size: 18px;
+      line-height: 1.6;
+      margin-top: 20px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tela inicial -->
+  <div id="tela-inicial">
+    <img src="carta.png" alt="Imagem inicial">
+    <button onclick="iniciarConciliacao()">Conciliar</button>
+  </div>
+
+  <!-- Tela de mensagem -->
+  <div id="mensagem-final">
+    <img src="sorrisim.png" alt="Imagem final">
+    <div id="texto-digitado"></div>
+  </div>
+
+  <!-- Música -->
+  <audio id="musica" src="musiki.mp3"></audio>
+
+  <script>
+    const texto = `Existe um desleixo, geralmente imperceptível quando é de se colher a linda rosa que você é. Pode haver uma falta de entendimento, seja por fala ou por gestos. É equívoco de se pensar que eu jamais trataria algo tão delicado e de tamanha raridade do mundo como algo trivial, assim como essa pequena desavença de hoje que, no fundo, não passa de um sopro diante da grandiosidade que você carrega. Posso ter tido meus motivos próprios, mas veja que tolice em plena segunda feira, permitir que algo tão bobo se interponha entre mim e alguém que, por si só é sinônimo de algo mais raro do que qualquer pedra preciosa. Você é a única existência pela qual eu insisto em ter o maior cuidado, porque pra mim você significa muito e muito mais do que imagina. Afinal, onde mais eu poderia depositar tanto apreço, carinho e admiração se não por alguém que merece muito além disso, como você? Eu repudio quando essas nuvens pequenas atravessam nosso céu, porque só de imaginar um dia enevoado entre nós já pesa no peito já muda a coloração das horas e acredite, eu odeio isso apesar de que já passou. 
+
+Mas não queria focar só nisso, apesar nas porradas que você precisava dar no pobre careca, veja só pra você começando uma segunda tendo que suportar tanta coisa, novamente. Espelhos não conseguem moldar sua voltura, pois o você não cabe nem mesmo em espelhos e nem mesmo em molduras, porque a sua imagem linda só se vê por olhos muito precisos do surreal que é você. E digo mais, suficiente? Mais do que isso: você é inteira, plena no jeito que caminha, majestosa mesmo nos tropeços, porque até suas falhas têm um jeito bonito de ensinar. Seu riso é um timbre que colore, sua forma de existir não cabe em adjetivos genéricos e o seu existir é igual escutar um trecho de Cinnamoon de Lana del Rey enquanto malha, com aquele pico de energia que geralmente você tem que te faz parecer até um coelho energético. E a cada dia que passa, eu quero uma repetição da cenas que beiram ao cinematográfico de um dia com você, por isso escolho sempre que possível tentar adocicar um pouco o seu dia pesado, porque acho que você mereça.
+
+Não como uma forma de bajular, mas de coração e sem esperar nenhuma reação de volta caso você pense isso de algum jeito, porque não é! Que pecado seria eu ser egoísta a esse ponto, porque o que tem em mim por você é maior do que qualquer desavença, é mais LITERAL do que qualquer silêncio atravessado e SIMPLESMENTE é mais doce do que qualquer palavra mal colocada, até mais doce do que as panquecas que você faz de manhã.  E por isso saiba que eu, a dora aventureira e aquele macaco esquisito a gente deseja o seu melhor sempre, em qualquer circunstância, até se você quiser me bater junto deles. E aqui fica o meu singelo eu te amo, e obrigado por mais um dia ao seu lado e compartilhar comigoas suas grandezas que sequer, caberão aqui. Porque você é pra sempre aquilo que tentarei escrever quase todo dia, mesmo que tente procurar até novas palavras para tentar decifrar tudo do bom que vejo em você, em escalas que você nem imagina. Obrigado por ser essa admiração minha.`;
+
+    function iniciarConciliacao() {
+      document.getElementById('tela-inicial').style.display = 'none';
+      document.getElementById('mensagem-final').style.display = 'flex';
+      document.getElementById('musica').play();
+      digitarTexto(texto, document.getElementById('texto-digitado'), 50);
+    }
+
+    function digitarTexto(texto, elemento, velocidade) {
+      let i = 0;
+      function digitar() {
+        if (i < texto.length) {
+          elemento.innerHTML += texto.charAt(i);
+          i++;
+          setTimeout(digitar, velocidade);
+        }
+      }
+      digitar();
+    }
+  </script>
+
+</body>
+</html>
